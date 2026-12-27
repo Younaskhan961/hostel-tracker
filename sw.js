@@ -1,5 +1,5 @@
 // Shows notifications and keeps a copy of the screen so it opens without internet.
-var SHELL = 'shell-1', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+var SHELL = 'shell-2', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
@@ -10,7 +10,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(function (r) {
+  e.respondWith(fetch(e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache' }) : e.request).then(function (r) {
     if (r.ok) { var copy = r.clone(); caches.open(SHELL).then(function (c) { c.put(e.request.mode === 'navigate' ? './' : e.request, copy); }); }
     return r;
   }).catch(function () {

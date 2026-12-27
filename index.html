@@ -85,7 +85,7 @@ function load(quiet){
 var m=mon(date);if(!cache[m]){try{var old=JSON.parse(store('week')||'null');if(old&&old.monday===m)take(old);}catch(e){}}
 if(cache[m]){wk=cache[m];if(who)draw();}else if(!quiet)$('main').innerHTML='<p class="soft">Loading...</p>';
 post('getWeek',[m]).then(function(r){if(put.n)return;take(r);if(r.monday!==mon(date))return;wk=r;
-if(r.people.indexOf(ME)<0)return pick();if(!who)who=ME;draw();},
+if(r.people.indexOf(ME)<0)return pick();if(!who)who=ME;draw();auto();},
 function(){if(!cache[m])$('main').innerHTML='<div class="card" style="margin-top:24px"><h2>Could not open the tracker</h2><p class="soft">Check your internet, then try again. If it still fails, open your private link once more.</p><button onclick="location.reload()">Try again</button></div>';else say('Offline. Showing what was saved last time.');});}
 function go(d){wakeSave();date=d;load();}
 function head(){
@@ -115,22 +115,28 @@ post('save',[q.d,ME,'wake',q.v]).then(function(){put.n--;keepWeek(q.w);say('Save
 function pushCard(){
 if(!mine())return '';
 var t='<div class="card"><h2>Turn on notifications</h2>',can=reg&&'PushManager' in window&&'Notification' in window;
-if(sub&&wk.push[ME])return '<div class="card"><h2>Notifications are on</h2><p class="soft" style="margin:0 0 10px">You get reminders for your duties and meals.</p><div class="paste"><button data-push="test">Send a test</button><button data-push="off">Turn off</button></div></div>';
+if(sub&&wk.push[ME])return '<div class="card"><h2>Notifications are on</h2><p class="soft" style="margin:0 0 10px">You get reminders for your duties and meals.</p><div class="paste"><button data-push="test">Send a test</button><button data-push="off">Turn off</button></div>'+(why?'<p class="warn">'+esc(why)+'</p>':'')+'</div>';
 if(iOS&&!installed)return t+'<p class="soft" style="margin:0">Notifications work only from the Home Screen icon:</p><ol class="steps"><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open Hostel tracker from its new icon.</li><li>Tap <b>Turn on</b> there.</li></ol></div>';
 if(!can)return t+'<p class="soft" style="margin:0">'+(iOS?'This iPhone needs iOS 16.4 or later. Update it in Settings, General, Software Update.':'This browser cannot get notifications.')+'</p></div>';
 if(Notification.permission==='denied')return t+'<p class="soft" style="margin:0">Notifications are blocked. Open iPhone Settings, Notifications, Hostel tracker, and turn on Allow Notifications. Then come back here.</p></div>';
-return t+'<p class="soft" style="margin:0 0 10px">Get reminders for your duties and meals on this phone.</p><button class="go" data-push="on" style="width:100%">Turn on</button></div>';}
+return t+'<p class="soft" style="margin:0 0 10px">Get reminders for your duties and meals on this phone.</p><button class="go" data-push="on" style="width:100%"'+(busy?' disabled':'')+'>'+(busy?'Connecting...':'Turn on')+'</button>'+(why?'<p class="warn">'+esc(why)+'</p>':'')+'</div>';}
 function bytes(k){k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';return Uint8Array.from(atob(k),function(c){return c.charCodeAt(0);});}
 function plain(x){var j=x.toJSON();return {endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth};}
+var why='',busy=false;
+// Gives this phone's push address to the Sheet. Runs from the button, and by itself when the phone already allowed notifications.
+function connect(tapped){
+if(busy)return;busy=true;var step='phone';
+return reg.pushManager.getSubscription().then(function(x){return x||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(wk.pushKey)});})
+.then(function(x){sub=x;step='Sheet';return post('setPush',[ME,'on',plain(x)]);})
+.then(function(v){busy=false;why=v==='on'?'':'Connected, but the test was refused ('+v+').';for(var m in cache)cache[m].push[ME]=true;wk.push[ME]=true;draw();if(v==='on')say('Sent. It should arrive in a few seconds.');})
+.catch(function(e){busy=false;console.error(e);why='Could not connect at the '+step+' step: '+(e&&(e.name+' '+e.message)||e)+'. Tap Turn on to try again.';draw();});}
+function auto(){if(reg&&reg.pushManager&&wk&&who===ME&&'Notification' in window&&Notification.permission==='granted'&&store('push')!=='off'&&!(sub&&wk.push[ME])&&!why&&!auto.done){auto.done=true;connect();}}
 function bindPush(){each('[data-push]',function(b){b.onclick=function(){
 var k=b.dataset.push,done=function(m){draw();if(m)say(m);},on=function(v){for(var m in cache)cache[m].push[ME]=v;wk.push[ME]=v;};
 b.disabled=true;b.textContent='Wait...';
-if(k==='on')Notification.requestPermission().then(function(p){
-if(p!=='granted')return done('Notifications were not allowed.');
-return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(wk.pushKey)}).then(function(x){sub=x;return post('setPush',[ME,'on',plain(x)]);})
-.then(function(v){on(true);done(v==='on'?'Sent. It should arrive in a few seconds.':'Turned on, but the test was not accepted. Tap Send a test.');});
-}).catch(function(e){console.error(e);done('Could not turn on notifications. Try again.');});
-else if(k==='off')post('setPush',[ME,'off',plain(sub)]).then(function(){return sub.unsubscribe();}).then(function(){sub=null;on(false);done('Notifications are off');}).catch(function(){done('Could not connect. Try again.');});
+if(k==='on'){store('push',null);var ask=Notification.permission==='granted'?Promise.resolve('granted'):Notification.requestPermission();
+ask.then(function(p){if(p!=='granted'){why='Notifications were not allowed.';return draw();}return connect(true);});}
+else if(k==='off')post('setPush',[ME,'off',plain(sub)]).then(function(){return sub.unsubscribe();}).then(function(){sub=null;store('push','off');on(false);done('Notifications are off');}).catch(function(){done('Could not connect. Try again.');});
 else post('setPush',[ME,'test']).then(function(v){done(v==='on'?'Sent. It should arrive in a few seconds.':'The test was not accepted. Turn notifications off, then on again.');}).catch(function(){done('Could not connect. Try again.');});};});}
 function foodTab(){
 var M=meals(date,who),s=[0,0,0,0,0],h='<div class="card"><h2>Meals</h2>';
@@ -189,5 +195,5 @@ var c=window.caches?caches.open('link').then(function(c){return c.match('link');
 c.then(function(t){if(read(t))start();else ask();},ask);}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&KEY&&date){var t=today();if(start.day&&start.day!==t)date=t;start.day=t;load(true);}});
 start.day=today();boot();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready;}).then(function(r){reg=r;return r.pushManager?r.pushManager.getSubscription():null;}).then(function(x){sub=x;if(wk)draw();}).catch(function(e){console.error(e);});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(){return navigator.serviceWorker.ready;}).then(function(r){reg=r;return r.pushManager?r.pushManager.getSubscription():null;}).then(function(x){sub=x;if(wk)draw();auto();}).catch(function(e){console.error(e);});
 </script></body></html>
