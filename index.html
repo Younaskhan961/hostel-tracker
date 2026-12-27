@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Hostel tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#eef1ef" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111613" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hostel tracker">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef1ef;--card:#fff;--ink:#17211c;--soft:#5a6660;--line:#dde3df;--me:#27500a;--tint:#e4f0d6;--warn:#8a4b00;--warnbg:#fdf0dc;--bad:#a32d2d}
+body.c0{--me:#8a2a4f;--tint:#fbe4ec}body.c1{--me:#0c4f8c;--tint:#dfecfa}
+.p0{background:#fbe4ec;color:#72243e}.p1{background:#dfecfa;color:#0c447c}.p2{background:#e4f0d6;color:#27500a}
+@media(prefers-color-scheme:dark){:root{--bg:#111613;--card:#1b221e;--ink:#eaf0ec;--soft:#a3afa8;--line:#2f3933;--me:#a9d67c;--tint:#2b3b1c;--warn:#f0c27a;--warnbg:#3a2c13;--bad:#f09595}
+body.c0{--me:#f0a3bf;--tint:#46202f}body.c1{--me:#93c3f2;--tint:#17324c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main,header,#wk{max-width:520px;margin:0 auto;padding:0 16px}header{padding-top:calc(16px + env(safe-area-inset-top))}main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 12px}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.bar{display:flex;gap:8px;align-items:center}.bar .g{flex:1;text-align:center;font-weight:600}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.who button[aria-pressed=true]{background:var(--tint);color:var(--me);border-color:var(--me);font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin:0 0 12px}h2{font-size:17px;margin:0 0 6px}
+.soft{color:var(--soft);font-size:14px}.wake{display:flex;align-items:center;justify-content:space-between;gap:12px}.wake input{font-size:20px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--bg);height:46px;padding:0 10px;min-width:152px}
+.meal{display:grid;grid-template-columns:44px 1fr auto;gap:4px 8px;padding:12px 0;border-top:1px solid var(--line);align-items:start}.meal:first-of-type{border-top:0}
+.tick{width:32px;min-height:32px;padding:0;border-radius:50%;border:2px solid var(--soft);font-size:17px;line-height:1;position:relative}.tick:after{content:"";position:absolute;inset:-8px}.tick[aria-pressed=true]{background:var(--me);border-color:var(--me);color:var(--card)}
+.pill{font-size:13px;font-weight:600;padding:3px 9px;border-radius:7px;white-space:nowrap;display:inline-block}.link{border:0;background:none;color:var(--me);text-decoration:underline;padding:0;font-size:14px;min-height:36px}
+.grp{display:grid;grid-template-columns:84px 1fr 60px 44px;gap:8px;align-items:center;font-size:15px}.trk{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.trk i{display:block;height:10px;border-radius:5px;background:var(--me)}.grp button{min-height:40px;padding:0;margin:2px 0}
+.strip{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:4px 0 6px;font-size:12px}.strip span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.k0{background:#d9d5f4;color:#3c3489}.k1{background:#bfe6d8;color:#085041}.k2{background:var(--bg);color:var(--soft)}
+.ev{display:grid;grid-template-columns:78px 1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}th{font-weight:600;text-align:left;color:var(--soft);font-size:13px;padding:6px 2px}td{padding:7px 2px;border-top:1px solid var(--line)}td .pill{padding:3px 6px;font-size:12px}
+td button{width:100%;padding:0 4px;font-size:14px}td .on,.on{background:var(--tint);color:var(--me);border-color:var(--me);font-weight:600}
+.today td{background:var(--tint)}.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0 0}
+details{border-top:1px solid var(--line)}summary{padding:12px 0;font-weight:600;cursor:pointer}details div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:15px}details div:last-child{padding-bottom:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}nav div{max-width:496px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{border:0;font-size:15px;padding:0}nav button[aria-pressed=true]{background:var(--tint);color:var(--me);font-weight:600}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));text-align:center;font-size:14px;pointer-events:none}#msg span{background:var(--ink);color:var(--bg);border-radius:9px;padding:8px 14px;display:inline-block}
+.steps{margin:6px 0 12px;padding-left:22px}.steps a{color:var(--me)}.steps li{margin:4px 0}.paste{display:flex;gap:8px}.paste input{flex:1;min-width:0;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);height:46px;padding:0 10px}.go{background:var(--me);color:var(--card);border-color:var(--me);font-weight:600}.pick button{display:block;width:100%;border:0;text-align:center;text-decoration:none;font-weight:600;font-size:18px;border-radius:12px;padding:16px;margin-top:10px}
+</style></head><body>
+<header id="head"></header><div id="wk"></div><main id="main"><p class="soft">Loading&hellip;</p></main><div id="msg" role="status" aria-live="polite"></div><nav id="nav" hidden><div></div></nav>
+<script>
+var B={people:[],start:'2026-12-28',limit:3},KEY='',ME='',who='',tab='Food',wk=null,date,cache={},reg=null,sub=null;
+var iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+// The private link holds the key to the Sheet (k) and whose page this is (p). Neither is in this code.
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function post(fn,args){
+return fetch('https://script.google.com/macros/s/'+encodeURIComponent(KEY)+'/exec',{method:'POST',credentials:'omit',body:JSON.stringify({fn:fn,args:args})})
+.then(function(r){return r.json();}).then(function(j){if(!j.ok)throw new Error(j.error);return j.value;});}
+var DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var GN=['Roti, rice','Vegetables','Fruit','Protein','Milk, dahi'],GOAL=[2,3,2,2,2];
+var HB=[['pray','Five prayers'],['water','Enough water'],['move','Exercise or walk'],['sleep','Slept 8 hours']];
+var BK={b:'Breakfast',l:'Lunch',d:'Dinner',s:'Snack'};
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function ms(d){return Date.parse(d+'T00:00:00Z');}
+function add(d,n){return new Date(ms(d)+n*864e5).toISOString().slice(0,10);}
+function dow(d){return (new Date(ms(d)).getUTCDay()+6)%7;}
+function mon(d){return add(d,-dow(d));}
+function today(){return new Date().toISOString().slice(0,10);} // the day changes at 5 am in Pakistan, so late nights count for the day before
+function clock(h){var t=Math.round(h*60)%1440;t=(t+1440)%1440;var H=Math.floor(t/60),m=t%60;return ((H%12)||12)+':'+(m<10?'0':'')+m+(H<12?' am':' pm');}
+function idx(p){return Math.max(0,B.people.indexOf(p))%3;}
+function pill(p){return '<span class="pill p'+idx(p)+'">'+esc(p)+'</span>';}
+function get(d,p,i){return wk.log[d+'|'+p+'|'+i]||'';}
+function num(d,p,i){return Number(get(d,p,i))||0;}
+function duty(d){var w=((Math.floor((ms(d)-ms(B.start))/6048e5)%3)+3)%3;return wk.duties[w*7+dow(d)]||['','',''];}
+function wkno(d){return ((Math.floor((ms(d)-ms(B.start))/6048e5)%3)+3)%3+1;}
+function wake(d,p){var v=get(d,p,'wake').split(':');return v.length>1?Number(v[0])+Number(v[1])/60:(dow(d)<4?7:13);}
+function uni(d,p){return dow(d)<4&&wake(d,p)<10;}
+function food(day,meal){for(var i=0;i<wk.menu.length;i++)if(wk.menu[i][0].trim()===day&&wk.menu[i][1].trim()===meal)return wk.menu[i];return null;}
+function row(d,k){var i=dow(d);if(k==='s')return null;if(k==='d'&&i===4&&Number(d.slice(8))<8){var f=food('First Friday of the month','Dinner');if(f)return f;}return food(DN[i],BK[k]);}
+function bought(d,k){var v=get(d,'All','out:'+k);if(v!=='')return v==='1';var r=row(d,k);return !!r&&/^y/i.test(r[8]);}
+function meals(d,p){
+var w=wake(d,p),u=uni(d,p),i=dow(d),L=u?14.25:i===4?Math.max(w+1,14.25):w+1,t={b:w+.5,l:L,d:u?w+13.25:L+6,s:u?16.5:L+9},D=duty(d);
+return (u?['b','l','s','d']:['l','d','s']).map(function(k){
+var r=k==='s'?food(u?'University day':'Off day','Snack'):row(d,k),o=k!=='s'&&bought(d,k),planned=!!r&&/^y/i.test(r[8]);
+var n=r?r.slice(3,8).map(Number):[0,0,0,0,0],text=r?r[2]:'Not in the Menu tab yet';
+if(o&&!planned){n=[2,1,0,1,0];text='Bought outside (planned: '+text+')';}
+return {k:k,t:t[k],name:k==='s'&&!u?'Late snack':BK[k],text:text,n:n,out:o,cook:o||k==='s'?'':k==='b'?D[0]:k==='d'?D[1]:i>3?D[0]:'Each makes his own'};});}
+function outCount(m){var c=0;for(var i=0;i<7;i++)(i<4?['b','l','d']:['l','d']).forEach(function(k){if(bought(add(m,i),k))c++;});return c;}
+function mine(){return who===ME;}
+function say(t,keep){$('msg').innerHTML=t?'<span>'+esc(t)+'</span>':'';clearTimeout(say.t);if(t&&!keep)say.t=setTimeout(function(){say('');},2200);}
+function put(p,i,v){
+var key=date+'|'+p+'|'+i,old=wk.log[key],w=wk;w.log[key]=String(v);put.n=(put.n||0)+1;draw();
+post('save',[date,p,i,String(v)]).then(function(){put.n--;keepWeek(w);if(!put.n)say('Saved');},function(){put.n--;if(w.log[key]===String(v)){if(old===undefined)delete w.log[key];else w.log[key]=old;}draw();say('Not saved. Check your internet and try again.');});}
+function keepWeek(w){if(w.monday===mon(today()))store('week',JSON.stringify(w));}
+function take(r){B.people=r.people;B.start=r.start;B.limit=r.limit;cache[r.monday]=r;keepWeek(r);}
+function load(quiet){
+var m=mon(date);if(!cache[m]){try{var old=JSON.parse(store('week')||'null');if(old&&old.monday===m)take(old);}catch(e){}}
+if(cache[m]){wk=cache[m];if(who)draw();}else if(!quiet)$('main').innerHTML='<p class="soft">Loading...</p>';
+post('getWeek',[m]).then(function(r){if(put.n)return;take(r);if(r.monday!==mon(date))return;wk=r;
+if(r.people.indexOf(ME)<0)return pick();if(!who)who=ME;draw();},
+function(){if(!cache[m])$('main').innerHTML='<div class="card" style="margin-top:24px"><h2>Could not open the tracker</h2><p class="soft">Check your internet, then try again. If it still fails, open your private link once more.</p><button onclick="location.reload()">Try again</button></div>';else say('Offline. Showing what was saved last time.');});}
+function go(d){wakeSave();date=d;load();}
+function head(){
+var n=new Date(ms(date)),t=today(),l=date===t?'Today':date===add(t,-1)?'Yesterday':date===add(t,1)?'Tomorrow':'';
+$('head').innerHTML='<div class="bar"><button id="pv" aria-label="Day before">&lsaquo;</button><div class="g">'+DN[dow(date)]+', '+n.getUTCDate()+' '+MO[n.getUTCMonth()]+'<div class="soft">'+(l?l+', ':'')+'duty week '+wkno(date)+'</div></div><button id="nx" aria-label="Next day">&rsaquo;</button></div><div class="who">'+B.people.map(function(p){return '<button data-p="'+p+'" aria-pressed="'+(p===who)+'">'+p+'</button>';}).join('')+'</div>';
+$('pv').onclick=function(){go(add(date,-1));};$('nx').onclick=function(){go(add(date,1));};
+each('.who button',function(b){b.onclick=function(){wakeSave();who=b.dataset.p;draw();};});}
+function each(s,f){Array.prototype.forEach.call(document.querySelectorAll(s),f);}
+function wakeInfo(){
+var v=get(date,who,'wake'),w=wake(date,who),i=dow(date),x='';
+if(i===6){var h=Math.round((15-w)*10)/10;if(h<8)x='Awake until '+clock(w+16)+' tonight means about '+Math.max(0,h)+(h===1?' hour':' hours')+' of sleep before 7:00 am on Monday.';}
+else if(i<4&&w>=10)x='You woke after class time, so this is the off-day plan.';
+$('wsub').textContent=v?'Plan starts from this time':'Not typed yet, showing '+clock(w);$('wwarn').textContent=x;$('wwarn').hidden=!x;}
+function wakeCard(){
+var box=$('wk'),key=date+'|'+who,e=$('wake');
+if(tab!=='Food'&&tab!=='My day'){box.innerHTML='';return;}
+if(!(e&&e===document.activeElement&&box.dataset.key===key)){
+box.dataset.key=key;box.innerHTML='<div class="card"><div class="wake"><label for="wake"><b>'+(mine()?'I woke up at':esc(who)+' woke up at')+'</b><br><span class="soft" id="wsub"></span></label><input type="time" id="wake" value="'+esc(get(date,who,'wake')||(dow(date)<4?'07:00':'13:00'))+'"'+(mine()?'':' disabled')+'></div><p class="warn" id="wwarn" hidden></p></div>';
+e=$('wake');if(mine()){e.onchange=function(){wakeSet(e.value);};e.onblur=function(){if(e.value&&get(date,who,'wake')==='')wakeSet(e.value,true);wakeSave();};e.onkeydown=function(k){if(k.key==='Enter')e.blur();};}}
+wakeInfo();}
+var pend=null;
+function wakeSet(v,typed){if(!v||(v===get(date,who,'wake')&&!typed))return;var key=date+'|'+who+'|wake';
+if(!pend){pend={d:date,w:wk,key:key,old:wk.log[key]};put.n=(put.n||0)+1;}
+pend.v=v;wk.log[key]=v;draw();clearTimeout(wakeSet.t);wakeSet.t=setTimeout(wakeSave,1500);}
+function wakeSave(){if(!pend)return;var q=pend;pend=null;clearTimeout(wakeSet.t);
+post('save',[q.d,ME,'wake',q.v]).then(function(){put.n--;keepWeek(q.w);say('Saved');},function(){put.n--;if(q.w.log[q.key]===q.v){if(q.old===undefined)delete q.w.log[q.key];else q.w.log[q.key]=q.old;}draw();say('Not saved. Check your internet and try again.');});}
+function pushCard(){
+if(!mine())return '';
+var t='<div class="card"><h2>Turn on notifications</h2>',can=reg&&'PushManager' in window&&'Notification' in window;
+if(sub&&wk.push[ME])return '<div class="card"><h2>Notifications are on</h2><p class="soft" style="margin:0 0 10px">You get reminders for your duties and meals.</p><div class="paste"><button data-push="test">Send a test</button><button data-push="off">Turn off</button></div></div>';
+if(iOS&&!installed)return t+'<p class="soft" style="margin:0">Notifications work only from the Home Screen icon:</p><ol class="steps"><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open Hostel tracker from its new icon.</li><li>Tap <b>Turn on</b> there.</li></ol></div>';
+if(!can)return t+'<p class="soft" style="margin:0">'+(iOS?'This iPhone needs iOS 16.4 or later. Update it in Settings, General, Software Update.':'This browser cannot get notifications.')+'</p></div>';
+if(Notification.permission==='denied')return t+'<p class="soft" style="margin:0">Notifications are blocked. Open iPhone Settings, Notifications, Hostel tracker, and turn on Allow Notifications. Then come back here.</p></div>';
+return t+'<p class="soft" style="margin:0 0 10px">Get reminders for your duties and meals on this phone.</p><button class="go" data-push="on" style="width:100%">Turn on</button></div>';}
+function bytes(k){k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';return Uint8Array.from(atob(k),function(c){return c.charCodeAt(0);});}
+function plain(x){var j=x.toJSON();return {endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth};}
+function bindPush(){each('[data-push]',function(b){b.onclick=function(){
+var k=b.dataset.push,done=function(m){draw();if(m)say(m);},on=function(v){for(var m in cache)cache[m].push[ME]=v;wk.push[ME]=v;};
+b.disabled=true;b.textContent='Wait...';
+if(k==='on')Notification.requestPermission().then(function(p){
+if(p!=='granted')return done('Notifications were not allowed.');
+return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(wk.pushKey)}).then(function(x){sub=x;return post('setPush',[ME,'on',plain(x)]);})
+.then(function(v){on(true);done(v==='on'?'Sent. It should arrive in a few seconds.':'Turned on, but the test was not accepted. Tap Send a test.');});
+}).catch(function(e){console.error(e);done('Could not turn on notifications. Try again.');});
+else if(k==='off')post('setPush',[ME,'off',plain(sub)]).then(function(){return sub.unsubscribe();}).then(function(){sub=null;on(false);done('Notifications are off');}).catch(function(){done('Could not connect. Try again.');});
+else post('setPush',[ME,'test']).then(function(v){done(v==='on'?'Sent. It should arrive in a few seconds.':'The test was not accepted. Turn notifications off, then on again.');}).catch(function(){done('Could not connect. Try again.');});};});}
+function foodTab(){
+var M=meals(date,who),s=[0,0,0,0,0],h='<div class="card"><h2>Meals</h2>';
+M.forEach(function(m){var on=get(date,who,'m:'+m.k)==='1';if(on)m.n.forEach(function(v,i){s[i]+=v;});
+h+='<div class="meal"><button class="tick" data-m="'+m.k+'" aria-pressed="'+on+'" aria-label="'+m.name+' eaten"'+(mine()?'':' disabled')+'>'+(on?'&#10003;':'')+'</button><div><b>'+m.name+'</b> <span class="soft">'+clock(m.t)+'</span><br>'+esc(m.text)+(m.k!=='s'?'<br><button class="link" data-o="'+m.k+'" data-v="'+(m.out?0:1)+'">'+(m.out?'We cooked this instead':'We bought this instead')+'</button>':'')+'</div><div>'+(m.out?'<span class="pill" style="background:var(--warnbg);color:var(--warn)">Bought</span>':m.cook?(B.people.indexOf(m.cook)<0?'<span class="soft">'+m.cook+'</span>':pill(m.cook)):'')+'</div></div>';});
+var c=outCount(mon(date));if(c>B.limit)h+='<p class="warn">'+c+' bought meals this week. Your limit is '+B.limit+'.</p>';
+h+='</div><div class="card"><h2>Five food groups today</h2>';
+GN.forEach(function(n,i){var v=s[i]+num(date,who,'x:'+i);h+='<div class="grp"><span>'+n+'</span><span class="trk"><i style="width:'+Math.min(100,v/GOAL[i]*100)+'%"></i></span><span class="soft">'+(v>=GOAL[i]?'Done':v+' of '+GOAL[i])+'</span><button data-x="'+i+'" aria-label="Add one serving of '+n+'"'+(mine()?'':' disabled')+'>+1</button></div>';});
+h+='<p class="soft" style="margin:8px 0 0">Tap +1 for anything extra you ate.'+([0,1,2,3,4].some(function(i){return num(date,who,'x:'+i);})&&mine()?' <button class="link" id="clr">Clear extras</button>':'')+'</p></div>';
+var ok=sub&&wk.push[ME];$('main').innerHTML=(ok?'':pushCard())+h+(ok?pushCard():'');bindPush();
+each('[data-m]',function(b){b.onclick=function(){put(who,'m:'+b.dataset.m,b.getAttribute('aria-pressed')==='true'?0:1);};});
+each('[data-o]',function(b){b.onclick=function(){put('All','out:'+b.dataset.o,b.dataset.v);};});
+each('[data-x]',function(b){b.onclick=function(){put(who,'x:'+b.dataset.x,num(date,who,'x:'+b.dataset.x)+1);};});
+if($('clr'))$('clr').onclick=function(){for(var i=0;i<5;i++)if(num(date,who,'x:'+i))put(who,'x:'+i,0);};}
+function plan(){
+var w=wake(date,who),i=dow(date),u=uni(date,who),T={},a=[{t:w,x:'Wake up'}];meals(date,who).forEach(function(m){T[m.k]=m.t;a.push({t:m.t,x:m.name});});
+if(u){a.push({t:w+1,x:'University, back about 2 pm',e:14,k:1});if(i===0)a.push({t:w+8,x:'Nap, 90 minutes'});a.push({t:w+9.5,x:'Freelancing, 3 hours',e:w+12.5,k:1,j:'a',h:3},{t:w+14.25,x:'Freelancing, 1 hour',e:w+15.25,k:1,j:'b',h:1});}
+else{if(i===4&&w<=13)a.push({t:13.25,x:'Jummah, at your mosque&rsquo;s time'});a.push({t:T.l+1,x:'Freelancing, 4 hours',e:T.l+5,k:1,j:'a',h:4},{t:T.l+7,x:'Freelancing, 4 hours',e:T.l+11,k:1,j:'b',h:4});}
+a.push({t:w+16,x:'Sleep, 8 hours',e:w+24,k:0});return a.sort(function(p,q){return p.t-q.t;});}
+function hours(d,p){var u=uni(d,p);return num(d,p,'w:a')*(u?3:4)+num(d,p,'w:b')*(u?1:4);}
+function dayTab(){
+var P=plan(),w=wake(date,who),x=w,D=duty(date),off=dow(date)>3,h='<div class="card"><h2>Your 24 hours</h2><div class="strip" aria-hidden="true">',S=function(n,k,l){return n>0.01?'<span class="k'+k+'" style="width:'+n/24*100+'%">'+(n>=3?l:'')+'</span>':'';};
+P.filter(function(e){return e.e;}).forEach(function(e){h+=S(e.t-x,2,'');h+=S(e.e-Math.max(e.t,x),e.k,e.k?(e.j?'Work':'Uni'):'Sleep');x=e.e;});
+h+='</div>';P.forEach(function(e){var on=e.j&&get(date,who,'w:'+e.j)==='1';h+='<div class="ev"><span class="soft">'+clock(e.t)+'</span><span>'+e.x+'</span>'+(e.j?'<button data-w="'+e.j+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'"'+(mine()?'':' disabled')+'>'+(on?'Done':'Mark done')+'</button>':'')+'</div>';});
+h+='</div><div class="card"><h2>Duties today</h2>';(off?['Cook lunch','Cook dinner','Outside duty and dishes']:['Breakfast and night dishes','Cook dinner','Outside duty']).forEach(function(n,i){h+='<div class="ev" style="grid-template-columns:1fr auto"><span>'+n+'</span>'+pill(D[i])+'</div>';});
+$('main').innerHTML=h+'</div>';each('[data-w]',function(b){b.onclick=function(){put(who,'w:'+b.dataset.w,b.getAttribute('aria-pressed')==='true'?0:1);};});}
+function habitTab(){
+var h='<div class="card"><h2>Habits</h2><table><tr><th style="width:31%"></th>'+B.people.map(function(p){return '<th>'+p+'</th>';}).join('')+'</tr>';
+HB.forEach(function(b,i){h+='<tr><td>'+b[1]+'</td>'+B.people.map(function(p){var v=num(date,p,'h:'+b[0]),full=i?v:v===5,t=i?(v?'Yes':'No'):v+' of 5';return '<td><button data-h="'+b[0]+'" class="'+(full?'on':'')+'" aria-label="'+p+', '+b[1]+', '+t+'"'+(p===ME?'':' disabled')+'>'+t+'</button></td>';}).join('')+'</tr>';});
+$('main').innerHTML=h+'</table><p class="soft" style="margin:10px 0 0">Tap your own column. Each tap on prayers adds one.</p></div>';
+each('[data-h]:not([disabled])',function(b){b.onclick=function(){var k=b.dataset.h,v=num(date,ME,'h:'+k);put(ME,'h:'+k,k==='pray'?(v+1)%6:v?0:1);};});}
+function weekTab(){
+var m=mon(date),c=outCount(m),h='<div class="card"><h2>Duty week '+wkno(m)+'</h2><table><tr><th style="width:15%"></th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Outside</th></tr>';
+for(var i=0;i<7;i++){var d=add(m,i),D=duty(d),cell=function(k,p){return bought(d,k)?'<span class="soft">Bought</span>':p;};h+='<tr'+(d===date?' class="today"':'')+'><td>'+DN[i].slice(0,3)+'</td><td>'+(i<4?cell('b',pill(D[0])):'<span class="soft">None</span>')+'</td><td>'+cell('l',i<4?'<span class="soft">Own</span>':pill(D[0]))+'</td><td>'+cell('d',pill(D[1]))+'</td><td>'+pill(D[2])+'</td></tr>';}
+h+='</table><p class="'+(c>B.limit?'warn':'soft')+'" style="margin:10px 0 0">'+c+' bought meals this week, limit '+B.limit+'.</p></div><div class="card"><h2>This week so far</h2><table><tr><th style="width:31%"></th>'+B.people.map(function(p){return '<th>'+p+'</th>';}).join('')+'</tr>';
+var sum=function(p,f){var n=0;for(var i=0;i<7;i++)n+=f(add(m,i),p);return n;},R=[['Meals eaten',function(d,p){return ['b','l','d'].reduce(function(a,k){return a+num(d,p,'m:'+k);},0);},' of 18'],['Freelancing',hours,' of 40 h'],['Prayers',function(d,p){return num(d,p,'h:pray');},' of 35'],['Water',function(d,p){return num(d,p,'h:water');},' of 7'],['Exercise',function(d,p){return num(d,p,'h:move');},' of 7'],['8 hours sleep',function(d,p){return num(d,p,'h:sleep');},' of 7']];
+R.forEach(function(r){h+='<tr><td>'+r[0]+'</td>'+B.people.map(function(p){return '<td>'+sum(p,r[1])+'<span class="soft">'+r[2]+'</span></td>';}).join('')+'</tr>';});
+h+='</table></div><div class="card"><h2>Shopping for 3</h2>';var G=[],by={};wk.shop.forEach(function(r){if(!r[0])return;if(!by[r[0]]){by[r[0]]=[];G.push(r[0]);}by[r[0]].push(r);});
+var tr=dow(date)<2?'Monday':dow(date)<4?'Wednesday':'Friday';
+G.forEach(function(g){h+='<details'+(g===tr||g==='Every day'?' open':'')+'><summary>'+esc(g)+'</summary>'+by[g].map(function(r){return '<div><span>'+esc(r[1])+'</span><span class="soft">'+esc(r[2])+'</span></div>';}).join('')+'</details>';});
+$('main').innerHTML=h+'</div>';}
+function draw(){if(!wk||!who)return;document.body.className='c'+idx(who);head();wakeCard();({Food:foodTab,'My day':dayTab,Habits:habitTab,Week:weekTab})[tab]();
+$('nav').firstChild.innerHTML=['Food','My day','Habits','Week'].map(function(t){return '<button data-t="'+t+'" aria-pressed="'+(t===tab)+'">'+t+'</button>';}).join('');each('[data-t]',function(b){b.onclick=function(){wakeSave();tab=b.dataset.t;draw();window.scrollTo(0,0);};});}
+function pick(){wk&&($('nav').hidden=true);$('main').innerHTML='<div class="card pick" style="margin-top:24px"><h2>Who are you?</h2>'+B.people.map(function(p,i){return '<button class="p'+i%3+'" data-who="'+esc(p)+'">'+esc(p)+'</button>';}).join('')+'</div>';
+each('[data-who]',function(b){b.onclick=function(){ME=who=b.dataset.who;remember();$('nav').hidden=false;draw();};});}
+function read(t){var m=/[#?&]k=([A-Za-z0-9_-]{20,})/.exec(t),p=/[#?&]p=([^&#]+)/.exec(t);if(m)KEY=m[1];if(p)ME=decodeURIComponent(p[1]);return !!m;}
+function remember(){var link='#k='+KEY+'&p='+encodeURIComponent(ME);store('link',link);
+try{caches.open('link').then(function(c){return c.put('link',new Response(link));});}catch(e){}
+if(!installed&&location.hash!==link)history.replaceState(null,'',link);}
+function ask(){$('main').innerHTML='<div class="card" style="margin-top:24px"><h2>Open your private link</h2><p class="soft">Paste the link you were given. You only do this once.</p><div class="paste"><input id="lk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Private link"><button class="go" id="lkgo">Open</button></div><p class="warn" id="lkerr" aria-live="polite" hidden></p></div>';
+$('lkgo').onclick=function(){if(read($('lk').value))start();else{$('lkerr').hidden=false;$('lkerr').textContent='That link is not complete. Copy the whole link and try again.';}};}
+function start(){remember();who=ME;$('nav').hidden=false;date=today();load();}
+function boot(){
+if(read(location.hash)||read(store('link')||''))return start();
+var c=window.caches?caches.open('link').then(function(c){return c.match('link');}).then(function(r){return r?r.text():'';}):Promise.resolve('');
+c.then(function(t){if(read(t))start();else ask();},ask);}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&KEY&&date){var t=today();if(start.day&&start.day!==t)date=t;start.day=t;load(true);}});
+start.day=today();boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready;}).then(function(r){reg=r;return r.pushManager?r.pushManager.getSubscription():null;}).then(function(x){sub=x;if(wk)draw();}).catch(function(e){console.error(e);});
+</script></body></html>
