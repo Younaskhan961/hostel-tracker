@@ -1,6 +1,6 @@
 {
-  "name": "Hostel tracker",
-  "short_name": "Hostel tracker",
+  "name": "Hostel Tracker",
+  "short_name": "Hostel Tracker",
   "display": "standalone",
   "background_color": "#eef1ef",
   "theme_color": "#eef1ef",

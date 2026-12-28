@@ -1,5 +1,5 @@
 // Shows notifications and keeps a copy of the screen so it opens without internet.
-var SHELL = 'shell-4', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+var SHELL = 'shell-5', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
@@ -18,7 +18,7 @@ self.addEventListener('fetch', function (e) {
   }));
 });
 self.addEventListener('push', function (e) {
-  var n = { title: 'Hostel tracker', body: 'Open the tracker to see what is next.' };
+  var n = { title: 'Hostel Tracker', body: 'Open the Tracker to See What Is Next.' };
   try { n = e.data.json().notification || n; } catch (err) { }
   e.waitUntil(self.registration.showNotification(n.title, { body: n.body, icon: 'icon-512.png' }));
 });
