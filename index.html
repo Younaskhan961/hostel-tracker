@@ -53,7 +53,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 </style></head><body>
 <header id="head"></header><div id="wk"></div><main id="main"><p class="soft">Loading...</p></main><div id="msg" role="status" aria-live="polite"></div><nav id="nav" hidden><div></div></nav>
 <script>
-var B={people:[],start:'2026-12-28',limit:3,day:null,nudge:true},KEY='',T='',OLD='',ME='',tab='My Day',wk=null,date,cache={},reg=null,sub=null;
+var VER=7,B={people:[],start:'2026-12-28',limit:3,day:null,nudge:true},KEY='',T='',OLD='',ME='',tab='My Day',wk=null,date,cache={},reg=null,sub=null;
 var iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 // The private link holds the key to the Sheet (k) and this person's own code (t). Neither is in this file.
@@ -109,12 +109,13 @@ q.v=String(v);wk.log[key]=q.v;draw();clearTimeout(q.t);q.t=setTimeout(function()
 function send(q){if(wait[q.key]!==q)return;clearTimeout(q.t);delete wait[q.key];
 post('save',[q.d,q.i,q.v]).then(function(){pending--;keepWeek(q.w);if(!pending)say('Saved');},function(){pending--;if(q.w.log[q.key]===q.v){if(q.old===undefined)delete q.w.log[q.key];else q.w.log[q.key]=q.old;}draw();say('Not Saved. Check Your Internet and Try Again.');});}
 function flush(){Object.keys(wait).forEach(function(k){send(wait[k]);});}
-function keepWeek(w){if(w.monday===mon(today()))store('mine',JSON.stringify(w));}
+function keepWeek(w){w.ver=VER;if(w.monday===mon(today()))store('mine',JSON.stringify(w));}
 function take(r){['people','start','limit','day','nudge'].forEach(function(k){B[k]=r[k];});ME=r.me;cache[r.monday]=r;keepWeek(r);}
 function typing(){var a=document.activeElement;return !!a&&a.tagName==='INPUT'&&a.id!=='wake';}
 function load(quiet){
-var m=mon(date);if(!cache[m]){try{var o=JSON.parse(store('mine')||'null');if(o&&o.monday===m&&o.day)take(o);}catch(e){}}
-if(cache[m]){wk=cache[m];draw();}else if(!quiet)$('main').innerHTML='<p class="soft">Loading...</p>';
+var m=mon(date);if(!cache[m]){try{var o=JSON.parse(store('mine')||'null');if(o&&o.monday===m&&o.ver===VER)take(o);}catch(e){}}
+if(cache[m]){wk=cache[m];try{draw();}catch(e){console.error(e);delete cache[m];store('mine',null);}}
+if(!cache[m]&&!quiet)$('main').innerHTML='<p class="soft">Loading...</p>';
 post('getWeek',[m]).then(function(r){if(pending)return;take(r);if(r.monday!==mon(date))return;wk=r;$('nav').hidden=false;if(!typing())draw();auto();},
 function(e){if(e.message==='private link')return ask('This Link Does Not Work Any More. Paste Your New Private Link.');
 if(!cache[m])$('main').innerHTML='<div class="card" style="margin-top:24px"><h2>Could Not Open the Tracker</h2><p class="soft">Check Your Internet, Then Try Again.</p><button onclick="location.reload()">Try Again</button></div>';else say('Offline. Showing What Was Saved Last Time.');});}
