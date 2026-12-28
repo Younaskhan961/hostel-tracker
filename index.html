@@ -149,7 +149,7 @@ else if(k==='off')post('setPush',['off',plain(sub)]).then(function(){return sub.
 else post('setPush',['test']).then(function(v){done(v==='on'?'Sent. It should arrive in a few seconds.':'The test was not accepted. Turn notifications off, then on again.');}).catch(function(){done('Could not connect. Try again.');});};});}
 // Food
 var extra=false;
-function helpCard(){return store('help')==='seen'?'':'<div class="card"><h2>How to use this</h2><ol class="steps"><li><b>When you wake up:</b> type the time. Your meals and day plan move to match.</li><li><b>After each meal:</b> tap its circle.</li><li><b>Before you sleep:</b> fill in My day and Habits.</li></ol><p class="sub">Week shows who cooks, your totals and what to buy. Only you see your own entries.</p><button class="go" id="seen" style="width:100%">Got it</button></div>';}
+function helpCard(){return store('help')==='seen'?'':'<div class="card"><h2>How to use this</h2><ol class="steps"><li><b>When you wake up:</b> type the time. Your meals and day plan move to match.</li><li><b>After each meal:</b> tap its circle.</li><li><b>Before you sleep:</b> fill in My day and Habits.</li></ol><p class="sub">Week shows who cooks, your totals and what to buy. In the app, each of you sees only his own entries.</p><button class="go" id="seen" style="width:100%">Got it</button></div>';}
 function foodTab(){
 var M=meals(date),s=[0,0,0,0,0],ok=sub&&wk.push,h=helpCard()+(ok?'':pushCard())+'<div class="card"><h2>Meals</h2><p class="sub">Tap the circle after you eat.</p>';
 M.forEach(function(m){var on=get(date,'m:'+m.k)==='1';if(on)m.n.forEach(function(v,i){s[i]+=v;});
@@ -209,7 +209,7 @@ h+='</table><p class="'+(c>B.limit?'warn':'soft')+'" style="margin:10px 0 0">'+c
 var sum=function(f){var n=0;for(var i=0;i<7;i++)n+=f(add(m,i));return Math.round(n*10)/10;},days=function(f){var n=0;for(var i=0;i<7;i++)if(f(add(m,i)))n++;return n;},g=function(k){return function(d){return num(d,k);};};
 var sl=sum(g('h:sleep')),sd=days(g('h:sleep')),wt=sum(g('h:water')),wd=days(g('h:water'));
 var R=[['Meals eaten',sum(function(d){return num(d,'m:b')+num(d,'m:l')+num(d,'m:d');})+' of 18'],['Freelancing',sum(worked)+' h of '+B.workWeek.join(' to ')],['Prayers',sum(prayed)+' of 35'],['Water',wd?Math.round(wt/wd*10)/10+' glasses a day':'Nothing yet'],['Exercise',sum(g('h:move'))+' minutes'],['Sleep',sd?Math.round(sl/sd*10)/10+' h a night':'Nothing yet']].concat(wk.habits.map(function(x){return [esc(x.name),days(g('c:'+x.id))+' of 7 days'];}));
-h+='<div class="card"><h2>My week so far</h2><p class="sub">Only you see this.</p><table class="tot">'+R.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>';
+h+='<div class="card"><h2>My week so far</h2><p class="sub">The others do not see this in their app.</p><table class="tot">'+R.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>';
 h+='<div class="card"><h2>Shopping for 3</h2>';var G=[],by={};wk.shop.forEach(function(r){if(!r[0])return;if(!by[r[0]]){by[r[0]]=[];G.push(r[0]);}by[r[0]].push(r);});
 var tr=dow(date)<2?'Monday':dow(date)<4?'Wednesday':'Friday';
 G.forEach(function(g){h+='<details'+(g===tr||g==='Every day'?' open':'')+'><summary>'+esc(g)+'</summary>'+by[g].map(function(r){return '<div><span>'+esc(r[1])+'</span><span class="soft">'+esc(r[2])+'</span></div>';}).join('')+'</details>';});
