@@ -1,5 +1,5 @@
 // Shows notifications and keeps a copy of the screen so it opens without internet.
-var SHELL = 'shell-7', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+var SHELL = 'shell-8', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

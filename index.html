@@ -23,9 +23,8 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .pill{font-size:13px;font-weight:600;padding:3px 9px;border-radius:7px;white-space:nowrap;display:inline-block}.link{border:0;background:none;color:var(--me);text-decoration:underline;padding:0;font-size:14px;min-height:36px}
 .grp{display:grid;grid-template-columns:84px 1fr 60px 44px;gap:8px;align-items:center;font-size:15px}.trk{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.trk i{display:block;height:10px;border-radius:5px;background:var(--me)}.grp button{min-height:40px;padding:0;margin:2px 0}
 .ev{display:grid;grid-template-columns:78px 1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}.three button{background:var(--bg);border-radius:10px;padding:8px 2px;text-align:center;font-size:13px;line-height:1.4;color:var(--soft)}.three button.on{background:var(--tint);color:var(--me)}.three small{display:block;font-size:12px;color:var(--me);font-weight:600}
-.adj{display:grid;grid-template-columns:1fr 46px 82px 46px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.adj button{font-size:22px;padding:0}.adj span+button+b,.adj b.v{text-align:center;font-size:16px}
-.ed{border-top:1px solid var(--line);margin-bottom:12px;padding-bottom:4px}.ed .chips{margin:6px 0 12px}.three b{display:block;font-size:16px;color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}.three>*{background:var(--bg);border-radius:10px;padding:8px 2px;text-align:center;font-size:13px;line-height:1.4;color:var(--soft)}.three button.on{background:var(--tint);color:var(--me)}.three small{display:block;font-size:12px;color:var(--me);font-weight:600}
+.ed{border-top:1px solid var(--line);margin-bottom:12px;padding-bottom:4px}.ed .chips{margin:6px 0 12px}.ed .go{width:100%}.step.day{background:var(--tint);margin:0 -8px;padding:8px;border-radius:10px}.plan{grid-column:2/-1;text-align:center;font-weight:600;font-size:18px}.plan.more{color:var(--warn)}.three b{display:block;font-size:16px;color:var(--ink)}
 .t{display:grid;grid-template-columns:86px 1fr auto;gap:2px 10px;padding:10px 8px;margin:0 -8px;border-top:1px solid var(--line);align-items:start}.t .at{font-weight:600;font-size:15px;white-space:nowrap}.t .len{color:var(--soft);font-size:14px;white-space:nowrap}
 .t b{border-left:4px solid var(--c);padding-left:8px;display:block}.t small{display:block;font-size:14px;color:var(--soft);padding-left:12px}.t.past .at,.t.past b{color:var(--soft);font-weight:400}.t.now{background:var(--tint);border-radius:10px;border-top-color:transparent}
 .kw{--c:#1d9e75}.kc{--c:#378add}.ks{--c:#7f77dd}.kf{--c:#e08a1e}.kp{--c:#5a8f29}.kb{--c:#d4537e}.kh{--c:#b8562f}.ku{--c:#378add}.kr{--c:#8a958f}
@@ -53,7 +52,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 </style></head><body>
 <header id="head"></header><div id="wk"></div><main id="main"><p class="soft">Loading...</p></main><div id="msg" role="status" aria-live="polite"></div><nav id="nav" hidden><div></div></nav>
 <script>
-var VER=7,B={people:[],start:'2026-12-28',limit:3,day:null,nudge:true},KEY='',T='',OLD='',ME='',tab='My Day',wk=null,date,cache={},reg=null,sub=null;
+var VER=8,B={people:[],start:'2026-12-28',limit:3,day:null,nudge:true},KEY='',T='',OLD='',ME='',tab='My Day',wk=null,date,cache={},reg=null,sub=null;
 var iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 // The private link holds the key to the Sheet (k) and this person's own code (t). Neither is in this file.
@@ -86,9 +85,12 @@ function food(day,meal){for(var i=0;i<wk.menu.length;i++)if(wk.menu[i][0].trim()
 function row(d,k){var i=dow(d);if(k==='d'&&i===4&&Number(d.slice(8))<8){var f=food('First Friday of the Month','Dinner');if(f)return f;}return food(DN[i],BK[k]);}
 function bought(d,k){var v=get(d,'out:'+k);if(v!=='')return v==='1';var r=row(d,k);return !!r&&/^y/i.test(r[8]);}
 function typed(d){var v=get(d,'wake').split(':');return v.length>1?Number(v[0])+Number(v[1])/60:null;}
-function planOf(d){
+function inputOf(d){
 var i=dow(d),n=add(d,1),t=dow(n),S=B.day,E=duty(n),m=row(n,t<S.classDays?'b':'l')||[],mine=E[0]===ME&&!/^y/i.test(m[8]);
-return dayPlan_({date:d,i:i,typed:typed(d),role:duty(d).indexOf(ME),nextCooks:mine&&t<S.classDays,out:{b:bought(d,'b'),l:bought(d,'l'),d:bought(d,'d')},edits:edits_(function(k){return get(d,k);}),soak:mine&&/white chana/i.test(m[2])},S);}
+return {date:d,i:i,typed:typed(d),role:duty(d).indexOf(ME),nextCooks:mine&&t<S.classDays,out:{b:bought(d,'b'),l:bought(d,'l'),d:bought(d,'d')},edits:edits_(function(k){return get(d,k);}),soak:mine&&/white chana/i.test(m[2])};}
+function nowIn(m){return Math.round((ms(today())-ms(m))/864e5);}
+function weekOf(d){var m=mon(d),a=[];for(var i=0;i<7;i++)a.push(inputOf(add(m,i)));return weekPlan_(a,B.day,nowIn(m));}
+function planOf(d){return weekOf(d)[dow(d)];}
 function costOf(d,k){var r=row(d,k);if(!r)return 0;var p=/^y/i.test(r[8]),o=k!=='s'&&bought(d,k);if(p===o)return Number(r[10])||0;
 var a=wk.menu.filter(function(x){return x[1].trim()!=='Fruit'&&Number(x[10])&&/^y/i.test(x[8])===o;});return a.length?a.reduce(function(s,x){return s+Number(x[10]);},0)/a.length:0;} // swapped: the usual price of a bought or a cooked meal
 function monthCost(){var s=0;wk.menu.forEach(function(r){if(DN.indexOf(r[0].trim())>=0)s+=Number(r[10])||0;});var a=food('First Friday of the Month','Dinner'),b=food('Friday','Dinner');return s*365/84+(a&&b?(Number(a[10])||0)-(Number(b[10])||0):0);}
@@ -103,8 +105,8 @@ function outCount(m){var c=0;for(var i=0;i<7;i++)(i<4?['b','l','d']:['l','d']).f
 function say(t){$('msg').innerHTML=t?'<span>'+esc(t)+'</span>':'';clearTimeout(say.t);if(t)say.t=setTimeout(function(){say('');},2600);}
 // Shows a change at once and sends it a moment later, so quick taps become one save.
 var wait={},pending=0;
-function put(i,v){var key=date+'|'+(i.slice(0,4)==='out:'?'All':ME)+'|'+i,q=wait[key];
-if(!q){q=wait[key]={d:date,i:i,w:wk,old:wk.log[key],key:key};pending++;}
+function put(i,v,d){d=d||date;var key=d+'|'+(i.slice(0,4)==='out:'?'All':ME)+'|'+i,q=wait[key];
+if(!q){q=wait[key]={d:d,i:i,w:wk,old:wk.log[key],key:key};pending++;}
 q.v=String(v);wk.log[key]=q.v;draw();clearTimeout(q.t);q.t=setTimeout(function(){send(q);},600);}
 function send(q){if(wait[q.key]!==q)return;clearTimeout(q.t);delete wait[q.key];
 post('save',[q.d,q.i,q.v]).then(function(){pending--;keepWeek(q.w);if(!pending)say('Saved');},function(){pending--;if(q.w.log[q.key]===q.v){if(q.old===undefined)delete q.w.log[q.key];else q.w.log[q.key]=q.old;}draw();say('Not Saved. Check Your Internet and Try Again.');});}
@@ -165,7 +167,7 @@ else if(k==='off')post('setPush',['off',plain(sub)]).then(function(){return sub.
 else post('setPush',['test']).then(function(v){done(v==='on'?'Sent. It Should Arrive in a Few Seconds.':'The Test Was Not Accepted. Turn Notifications Off, Then On Again.');}).catch(function(){done('Could Not Connect. Try Again.');});};});}
 // Food
 var extra=false;
-function helpCard(){return store('help')==='seen'?'':'<div class="card"><h2>How to Use This</h2><ol class="steps"><li><b>When You Wake Up:</b> Type the Time. Your Day Moves to Match.</li><li><b>During the Day:</b> Open My Day and Do What Right Now Says. Tap the Numbers to Change Your Hours.</li><li><b>After Each Meal:</b> Tap Its Circle in Food.</li><li><b>Before You Sleep:</b> Fill In Habits.</li></ol><p class="sub">In the App, Each of You Sees Only His Own Entries.</p><button class="go" id="seen" style="width:100%">Got It</button></div>';}
+function helpCard(){return store('help')==='seen'?'':'<div class="card"><h2>How to Use This</h2><ol class="steps"><li><b>When You Wake Up:</b> Type the Time. Your Day Moves to Match.</li><li><b>During the Day:</b> Open My Day and Do What Right Now Says. </li><li><b>After Each Meal:</b> Tap Its Circle in Food.</li><li><b>Before You Sleep:</b> Tap Freelancing, Enter the Hours You Did, Then Fill In Habits.</li></ol><p class="sub">In the App, Each of You Sees Only His Own Entries.</p><button class="go" id="seen" style="width:100%">Got It</button></div>';}
 function foodTab(){
 var M=meals(date),s=[0,0,0,0,0],h='<div class="card"><h2>Meals</h2><p class="sub">Tap the Circle After You Eat.</p>',tc=0;
 M.forEach(function(m){tc+=m.cost;var on=get(date,'m:'+m.k)==='1';if(on)m.n.forEach(function(v,i){s[i]+=v;});
@@ -205,20 +207,34 @@ function prayers_(date, S) {
 
 function wakeFor_(i, cooks, S) { return i < S.classDays ? (cooks ? S.wakeCook : S.wakeClass) : S.wakeOff[i - S.classDays]; }
 
-// What a person changed for one day. get(item) gives the saved text.
-// goal: freelancing hours wanted, done: hours already worked and when he said so, sleep: total hours, skip: tasks left out
-var SKIP = { nap: 1, move: 2, walk: 4, study: 8, clean: 16 };
+// What a person entered for one day. get(item) gives the saved text.
+// done: freelancing hours worked and when he said so, skip: tasks left out that day
+var SKIP = { move: 2, walk: 4, study: 8, clean: 16 };
 function edits_(get) {
-  var n = function (k) { var v = get(k); return v === '' || isNaN(Number(v)) ? null : Number(v); }, d = get('p:done').split(':');
-  return { goal: n('p:goal'), sleep: n('p:sleep'), skip: n('p:skip') || 0, done: d.length === 2 && Number(d[0]) > 0 ? { h: Number(d[0]), at: Number(d[1]) } : null };
+  var d = get('p:done').split(':');
+  return { skip: Number(get('p:skip')) || 0, done: d.length === 2 ? { h: Number(d[0]) || 0, at: Number(d[1]) } : null };
 }
 
-// The day with the person's changes. If the freelancing goal he set does not fit, optional tasks make room, least needed first.
-function dayPlan_(o, S) {
-  var E = o.edits || edits_(function () { return ''; }), skip = E.skip, P = planOnce_(o, S, E, skip), auto = [];
-  if (E.goal !== null) ['clean', 'study', 'walk', 'move', 'nap'].forEach(function (k) {
+// The whole week, Monday first. Hours missed so far are shared out over the days off that are left.
+// days: seven inputs for dayPlan_. now: which day today is (0 to 6, or outside that for another week)
+function weekPlan_(days, S, now) {
+  var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); }, all = sum(S.work), had = 0;
+  return days.map(function (o, i) {
+    var goal = S.work[i], behind = all - had - sum(S.work.slice(i));
+    if (i >= S.classDays && behind > 0.05) goal = Math.max(goal, Math.min(S.workMost, r5_(goal + behind / (7 - i))));
+    var P = dayPlan_(o, S, goal);
+    P.hours = i < now && P.edits.done ? P.edits.done.h : P.work;       // a day he did not fill in counts as done
+    had += P.hours;
+    return P;
+  });
+}
+
+// One day with a freelancing goal. On a day off, optional tasks make room if the hours do not fit, least needed first.
+function dayPlan_(o, S, goal) {
+  var E = o.edits, skip = E.skip, P = planOnce_(o, S, E, skip, goal), auto = [];
+  if (P.off) ['clean', 'study', 'walk', 'move'].forEach(function (k) {
     if (P.short < 0.2 || skip & SKIP[k] || !P.list.some(function (x) { return x.id === k; })) return;
-    var Q = planOnce_(o, S, E, skip | SKIP[k]);
+    var Q = planOnce_(o, S, E, skip | SKIP[k], goal);
     if (Q.short < P.short - 0.1) { skip |= SKIP[k]; auto.push(k); P = Q; }              // only if it helps
   });
   P.auto = auto; P.skip = E.skip; P.edits = E;
@@ -228,16 +244,13 @@ function dayPlan_(o, S) {
 // One person's whole day, from waking up to the next morning, with no gaps. Times are hours after midnight.
 // o: date, i (0 = Monday), typed (wake-up time or null), role (0 breakfast or lunch cook, 1 dinner cook, 2 outside duty),
 //    nextCooks (makes breakfast tomorrow), out (b, l, d bought outside), soak (white chana tomorrow)
-function planOnce_(o, S, E, skip) {
+function planOnce_(o, S, E, skip, goal) {
   var i = o.i, off = i >= S.classDays, usual = wakeFor_(i, o.role === 0 && !o.out.b, S);
   var w = o.typed === null ? usual : r5_(o.typed), uni = !off && w < 10, next = wakeFor_((i + 1) % 7, o.nextCooks, S);
   var end = 24 + next, bed, P = prayers_(o.date, S), B = [], N = function (n) { return n / 60; };
-  var T = function (k) { return N(S.mins[k][off ? 1 : 0]); }, nap = uni && i === 0 && !(skip & SKIP.nap) ? S.nap : 0;
-  if (off && i < 6) { bed = Math.min(30, S.bedOff + Math.max(0, w - usual)); end = Math.max(end, bed + S.sleep); }
-  else bed = i === S.classDays - 1 ? S.bedLastClass : end - (i === 6 ? S.sleep - S.nap : S.sleep - nap);
-  bed = Math.max(Math.min(bed, w + 19.5), w + 8);
-  if (E.sleep !== null) bed = Math.max(end - Math.min(S.sleepMost, E.sleep) + nap, w + 8);
-  bed = r5_(bed); end = Math.min(Math.max(end, bed + 4), bed + S.sleepMost - nap);          // never more than the most
+  var T = function (k) { return N(S.mins[k][off ? 1 : 0]); };
+  bed = off && i < 6 ? Math.max(24, Math.min(30, w + 24 - S.sleep)) : Math.min(end - S.sleep, w + 19.5);
+  bed = r5_(Math.max(bed, w + 8)); end = off && i < 6 ? bed + S.sleep : Math.min(end, bed + S.sleep);
   var cookB = uni && o.role === 0 && !o.out.b, cookL = off && o.role === 0 && !o.out.l, cookD = o.role === 1 && !o.out.d;
   var b = Math.max(7.5, r5_(w + (cookB ? 0.75 : 0.25))), L = 14.25;
   if (!uni) { L = r5_(w + (w <= 11.5 ? 2 : 1)); if (i === 4 && L > 12.25) L = Math.max(15, L); }
@@ -262,9 +275,7 @@ function planOnce_(o, S, E, skip) {
     put('uni', 'c', 'University', cs, S.classTo);
     put('dhuhr', 'p', 'Reach Home and Pray Dhuhr', S.classTo, L);
     var own = !o.out.l;                                        // nobody cooks lunch on a class day
-    var after = L + T('lunch') + (own ? N(15) : 0);
-    put('l', 'f', own ? 'Make and Eat Lunch' : 'Lunch', L, after, 'l');
-    if (nap) put('nap', 's', 'Nap', after, after + nap, 'Sunday Night Is Short, So Rest Now');
+    put('l', 'f', own ? 'Make and Eat Lunch' : 'Lunch', L, L + T('lunch') + (own ? N(15) : 0), 'l');
   } else {
     var c1 = Math.max(w + 0.25, L - 1);
     put('up', 'r', w < P.rise ? 'Wake Up and Pray Fajr' : 'Wake Up and Get Fresh', w, Math.min(w + 0.5, cookL ? c1 : 99, jummah ? Math.max(12.75, w + 0.25) : 99));
@@ -289,17 +300,17 @@ function planOnce_(o, S, E, skip) {
   place('isha', 'p', 'Pray Isha', P.isha, N(15));
   if (!uni && !jummah && w < P.asr) place('dhuhr', 'p', 'Pray Dhuhr', P.dhuhr, N(15), '', P.asr);
   if (bed - T('bed') > P.fajr + 24.25) place('fajr', 'p', 'Pray Fajr, Then Sleep', P.fajr + 24, N(15));
-  if (!(skip & SKIP.walk)) place('walk', 'b', 'Walk', ate, T('walk'), 'After Dinner, It Helps You Digest');
+  if (!(skip & SKIP.walk) && !place('walk', 'b', 'Walk', ate, T('walk'), 'After Dinner, It Helps You Digest')) place('walk', 'b', 'Walk', dinner - 1, T('walk'));
   if (o.role === 2) place('out', 'h', 'Outside Duty', 17.25, T('out'), 'Groceries, Drinking Water, Errands');
   if (!(skip & SKIP.move)) place('move', 'b', 'Exercise', 17.5, T('move'), 'Push-Ups, Squats, Plank or the Gym');
   if (i === 5 && !(skip & SKIP.clean)) place('clean', 'h', 'Wash Clothes and Clean the Room', w + 0.5, N(45));
   if (S.study[i] && !(skip & SKIP.study)) {
     var st = i === 6 ? 'Prepare for Tomorrow’s Class' : 'Assignments and Reading';
-    if (!place('study', 'u', 'Study', i === 6 ? dinner + 1 : w + 0.5, S.study[i], st, i === 6 ? 0 : dinner)) place('study', 'u', 'Study', dinner + 1, S.study[i], st);
+    if (!place('study', 'u', 'Study', w + 0.5, S.study[i], st, dinner)) place('study', 'u', 'Study', dinner + 1, S.study[i], st);
   }
   // Freelancing takes the free time in order until the day's hours are done. What is left is your own.
   B.sort(function (x, y) { return x.s - y.s; });
-  var goal = E.goal === null ? S.work[i] : E.goal, mark = E.done ? up5_(E.done.at) : -1;
+  var mark = E.done ? up5_(E.done.at) : -1;
   var out = [], left = goal, at = w, n = 0, past = true;
   // He said how much he has done: from that moment on, only the rest is planned.
   var fill = function (s, e) {
@@ -310,14 +321,14 @@ function planOnce_(o, S, E, skip) {
     var prev = out[out.length - 1], len = e - s;
     if (len < 0.01) return;
     if (len < 0.32 && prev) {                                  // too short to be useful on its own
-      if (prev.k === 's') out.push({ id: 'fresh', k: 'r', n: 'Get Fresh', s: s, e: e, x: '' }); else prev.e = e;
+      prev.e = e;
       return;
     }
     if (uni && e <= S.classFrom + 0.01) { out.push({ id: 'early' + s, k: 'u', n: 'Study', s: s, e: e, x: 'You Are Up Early' }); return; }
     var take = Math.min(len, r5_(left)), work = function (from, to) { out.push({ id: 'w' + n++, k: 'w', n: 'Freelancing', s: from, e: to, x: '', old: mark >= 0 && past }); left -= to - from; };
-    if (take < 0.24) take = 0; else if (len - take < 0.4) take = len;
+    if (take < 0.08) take = 0; else if (len - take < 0.12) take = len;
     if (take > 2.75) {                                         // a long stretch gets a short break in the middle
-      take = Math.min(len, take + N(10)); if (len - take < 0.4) take = len;
+      take = Math.min(len, take + N(10)); if (len - take < 0.12) take = len;
       var half = r5_(s + take / 2 - N(5));
       work(s, half);
       out.push({ id: 'break' + at, k: 'r', n: 'Short Break', s: half, e: half + N(10), x: 'Stand Up, Drink Water' });
@@ -329,8 +340,16 @@ function planOnce_(o, S, E, skip) {
   var f = P.fajr + 24, alarm = bed < f && f < end && end > P.rise + 24;
   out.push({ id: 'sleep', k: 's', n: 'Sleep', s: bed, e: end, x: alarm ? 'fajr' : '' });
   var sum = function (k) { return out.reduce(function (a, x) { return a + (x.k === k && !x.old ? x.e - x.s : 0); }, 0); };
-  return { w: w, uni: uni, off: off, bed: bed, end: end, fajr: P.fajr, t: { b: b, l: L, s: fruit, d: dinner }, list: out, work: sum('w') + (E.done ? E.done.h : 0), left: E.done ? sum('w') : null, sleep: sum('s'),
-    other: Math.max(0, bed - w - sum('w') - (E.done ? E.done.h : 0) - nap), goal: goal, short: Math.max(0, goal - (E.done ? E.done.h : 0) - sum('w')) };
+  // What does not fit after class is planned at university, between classes.
+  var did = E.done ? E.done.h : 0, work = sum('w'), there = 0;
+  if (uni && !(mark >= S.classTo)) {
+    there = Math.min(S.uniMost, r5_(Math.max(0, goal - did - work))); if (there < 0.24) there = 0;
+    out.forEach(function (x) { if (x.id === 'uni') x.there = there; });
+  }
+  work += there + did;
+  if (Math.abs(goal - work) < 0.12) work = goal;                 // a few minutes do not matter
+  return { w: w, uni: uni, off: off, bed: bed, end: end, fajr: P.fajr, t: { b: b, l: L, s: fruit, d: dinner }, list: out, goal: goal,
+    work: work, sleep: end - bed, other: Math.max(0, bed - w - work), short: Math.max(0, goal - work) };
 }
 // ==== Day plan end ====
 // My Day
@@ -341,37 +360,43 @@ if(t<P.w-1e-6){var y=add(date,-1);if(dow(date)>0){var Y=planOf(y).list;for(i=0;i
 return {x:{n:'Sleep',k:'s',x:''},s:Math.max(0,P.w-B.day.sleep),e:P.w,next:L[0]};}
 for(i=0;i<L.length;i++)if(t<L[i].e)return {i:i,x:L[i],s:L[i].s,e:L[i].e,next:L[i+1]};
 return null;}
-function note(x,P,d){var m=x.x;if(!m)return '';if(m==='fajr')return 'Set an Alarm to Pray Fajr at '+clock(up5_(P.fajr));
+function note(x,P,d){if(x.there)return 'Do '+span(x.there)+' of Freelancing Between Classes';var m=x.x;if(!m)return '';if(m==='fajr')return 'Set an Alarm to Pray Fajr at '+clock(up5_(P.fajr));
 if(m.length===1){var r=row(d,m);return r?(m!=='s'&&bought(d,m)?(/^y/i.test(r[8])?'Bought Outside: '+r[2]:'Bought Outside'):r[2]):'';}return m;}
-var editing=false,TASKS={nap:'Nap',move:'Exercise',walk:'Walk',study:'Study',clean:'Clean the Room'};
-// The three numbers at the top. Changing one rebuilds the timetable.
-function editor(P){
-var E=P.edits,i=dow(date),S=B.day,row=function(k,n,sub,v){return '<div class="adj"><span>'+n+'<br><span class="soft">'+sub+'</span></span><button data-e="'+k+'" data-by="-.5" aria-label="Less '+n+'">&minus;</button><b class="v">'+span(v)+'</b><button data-e="'+k+'" data-by=".5" aria-label="More '+n+'">+</button></div>';};
-var h='<div class="ed">'+row('goal','Freelancing','Hours You Want Today',E.goal===null?P.work:E.goal)+(date<=today()?row('done','Already Done','Also Hours Worked at University',E.done?E.done.h:0):'')+row('sleep','Sleep','Most Is '+span(S.sleepMost),P.sleep);
-h+='<div style="border-top:1px solid var(--line);padding-top:9px">Other Tasks<br><span class="soft">Tap One to Leave It Out Today</span><div class="chips">'+Object.keys(TASKS).filter(function(k){return k==='nap'?P.uni&&i===0:k==='study'?S.study[i]:k==='clean'?i===5:true;}).map(function(k){var on=!(P.skip&SKIP[k]);return '<button data-skip="'+k+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+(on?'&#10003; ':'')+TASKS[k]+'</button>';}).join('')+'</div></div>';
-if(P.auto.length)h+='<p class="warn" style="margin:0 0 10px">Left Out to Make Room: '+P.auto.map(function(k){return TASKS[k];}).join(', ')+'.</p>';
-if(E.goal!==null&&P.short>=.25)h+='<p class="warn" style="margin:0 0 10px">Only '+span(P.work)+' Fits Today. Sleep Less, or Add Hours You Already Did.</p>';
-return h+'<div class="paste"><button class="go" id="edok">Done</button>'+(E.goal!==null||E.sleep!==null||E.done||P.skip?'<button id="edno">Back to Normal</button>':'')+'</div></div>';}
+var editing='',TASKS={move:'Exercise',walk:'Walk',study:'Study',clean:'Clean the Room'};
+function total(a){return a.reduce(function(x,y){return x+y;},0);}
+// Tapping Freelancing opens the week: what he did each day, and what the days left now ask for.
+function weekCard(){
+var m=mon(date),W=weekOf(date),n=nowIn(m),S=B.day,all=total(S.work),done=0,exp=0,h='<div class="ed"><h2 style="margin-top:12px">Freelancing This Week</h2><p class="sub">Before You Sleep, Enter the Hours You Did That Day.</p>';
+W.forEach(function(P,i){var E=P.edits.done,d=add(m,i);if(E)done+=E.h;exp+=i<=n?P.hours:S.work[i];
+h+='<div class="step'+(i===n?' day':'')+'"><label for="d-'+i+'"><b>'+DN[i]+'</b><br><span class="soft">'+(i>n?'Planned':'Target '+span(P.goal))+'</span></label>'+(i>n?'<span class="plan'+(P.goal>S.work[i]+.05?' more':'')+'">'+span(P.goal)+'</span>':
+'<button data-d="'+d+'" data-by="-.5" aria-label="Less on '+DN[i]+'">&minus;</button><input id="d-'+i+'" data-dn="'+d+'" type="number" inputmode="decimal" min="0" max="24" step="any" placeholder="&ndash;" value="'+(E?E.h:'')+'"><button data-d="'+d+'" data-by=".5" aria-label="More on '+DN[i]+'">+</button>')+'</div>';});
+h+='<div class="sum"><b>Done This Week</b><b>'+span(done)+' of '+span(all)+'</b></div><p class="soft" style="margin:4px 0 10px">A New Week Starts on Monday at 5:00 AM.</p>';
+var left=[],i,miss=all-exp,lost=all-total(W.map(function(P){return P.hours;}));for(i=Math.max(n+1,S.classDays);i<7;i++)left.push(DN[i]);if(n>=S.classDays&&n<7&&!W[n].edits.done)left.unshift('Today');
+if(n>=0&&n<7&&miss>.2)h+='<p class="warn" style="margin:0 0 10px">You Are '+span(miss)+' Behind.'+(left.length?' The Missing Hours Are Added to '+left.join(', ').replace(/, ([^,]*)$/,' and $1')+'.':'')+(lost>.3?' '+span(lost)+' Cannot Fit This Week.':'')+'</p>';
+return h+'<button class="go edok">Close</button></div>';}
+function taskCard(P){
+var i=dow(date),S=B.day,h='<div class="ed"><h2 style="margin-top:12px">Other Tasks</h2><p class="sub">University, Meals, Prayers, Duties and Everything Else. Tap One to Leave It Out Today.</p><div class="chips">'+Object.keys(TASKS).filter(function(k){return k==='study'?S.study[i]:k==='clean'?i===5:true;}).map(function(k){var on=!(P.skip&SKIP[k]);return '<button data-skip="'+k+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+(on?'&#10003; ':'')+TASKS[k]+'</button>';}).join('')+'</div>';
+return h+'<button class="go edok">Close</button></div>';}
+// Hours done on one day. Today's entry also says when, so the rest of today is planned again from that moment.
+function setDone(d,v){var P=planOf(d);put('p:done',v===''?'':Math.round(Math.max(0,Math.min(24,v))*100)/100+':'+(d===today()?nowAt():P.bed).toFixed(1),d);}
+function soFar(d){var P=planOf(d);if(d!==today())return P.goal;var t=nowAt(),x=0;P.list.forEach(function(b){if(b.k==='w')x+=Math.max(0,Math.min(b.e,t)-b.s);if(b.there&&t>=b.e)x+=b.there;});return x;}
 function bindEditor(P){
-var E=P.edits,lim=function(v,a,b){return Math.max(a,Math.min(b,v));};
-each('[data-edit]',function(b){b.onclick=function(){editing=!editing;draw();};});if(!editing)return;
-each('[data-e]',function(b){b.onclick=function(){var k=b.dataset.e,by=Number(b.dataset.by),near=function(v){return (by>0?Math.floor(v*2+.01):Math.ceil(v*2-.01))/2+by;};
-if(k==='goal')put('p:goal',lim(near(E.goal===null?P.work:E.goal),0,16));
-else if(k==='sleep')put('p:sleep',lim(near(P.sleep),4,B.day.sleepMost));
-else{var v=lim(near(E.done?E.done.h:0),0,16);put('p:done',v?v+':'+(date===today()?nowAt():P.bed).toFixed(1):0);}};});
+each('[data-edit]',function(b){b.onclick=function(){flush();editing=editing===b.dataset.edit?'':b.dataset.edit;draw();};});
+each('[data-d]',function(b){b.onclick=function(){var d=b.dataset.d,E=edits_(function(k){return get(d,k);}).done,by=Number(b.dataset.by);setDone(d,E?E.h+by:Math.max(by>0?.5:0,Math.round(soFar(d)*2)/2+(by<0?by:0)));};});
+each('[data-dn]',function(e){e.onchange=function(){var v=e.value.trim().replace(',','.');setDone(e.dataset.dn,v===''?'':Number(v)||0);};e.onkeydown=function(k){if(k.key==='Enter')e.blur();};});
 each('[data-skip]',function(b){b.onclick=function(){put('p:skip',P.skip^SKIP[b.dataset.skip]);};});
-$('edok').onclick=function(){editing=false;flush();draw();};if($('edno'))$('edno').onclick=function(){['p:goal','p:done','p:sleep','p:skip'].forEach(function(k){if(get(date,k)!=='')put(k,'');});};}
+each('.edok',function(b){b.onclick=function(){editing='';flush();draw();};});}
 function dayTab(){
 var P=planOf(date),t=nowAt(),N=date===today()?nowInfo(P,t):null,ok=sub&&wk.push,h=helpCard();
 if(N){var left=Math.max(1,Math.ceil((N.e-t)*60)),x=note(N.x,P,N.off?add(date,-1):date);
 h+='<div class="card now1"><h2>Right Now</h2><p class="what">'+N.x.n+'</p><p>'+clock(N.s)+' to '+clock(N.e)+', '+span(left/60)+' Left</p>'+(x?'<p class="soft">'+esc(x)+'</p>':'')+'<span class="trk"><i style="width:'+Math.max(2,Math.min(100,(t-N.s)/(N.e-N.s)*100))+'%"></i></span>'+(N.next?'<p>Next: <b>'+N.next.n+'</b> at '+clock(N.next.s)+'</p>':'')+'</div>';}
 if(!ok)h+=pushCard();
-h+='<div class="card"><h2>Timetable</h2><p class="sub">'+(P.uni?'University Day':'Off Day')+'</p><div class="three">'+[['work','Freelancing'],['other','Other Tasks'],['sleep','Sleep']].map(function(x){return '<button data-edit="'+x[0]+'" aria-expanded="'+editing+'" class="'+(editing?'on':'')+'"><b>'+span(P[x[0]])+'</b>'+x[1]+(x[0]==='work'&&P.edits.done?'<small>'+span(P.edits.done.h)+' Done</small>':'')+'</button>';}).join('')+'</div>'+(editing?editor(P):'<p class="soft" style="margin:0 0 10px">Tap a Number to Change Your Day.</p>');
+h+='<div class="card"><h2>Timetable</h2><p class="sub">'+(P.uni?'University Day':'Off Day')+'</p><div class="three">'+[['work','Freelancing'],['other','Other Tasks'],['sleep','Sleep']].map(function(x){var k=x[0],D=P.edits.done,t='<b>'+span(P[k])+'</b>'+x[1]+(k==='work'&&D?'<small>'+span(D.h)+' Done</small>':'');return k==='sleep'?'<div>'+t+'</div>':'<button data-edit="'+k+'" aria-expanded="'+(editing===k)+'" class="'+(editing===k?'on':'')+'">'+t+'</button>';}).join('')+'</div>'+(P.goal>B.day.work[dow(date)]+.05?'<p class="warn" style="margin:0 0 10px">'+span(P.goal-B.day.work[dow(date)])+' More Than Usual, to Catch Up This Week.</p>':'')+(editing==='work'?weekCard():editing==='other'?taskCard(P):'<p class="soft" style="margin:0 0 10px">Tap Freelancing to Enter the Hours You Did.</p>');
 P.list.forEach(function(x,i){var c=N&&N.i!==undefined?(i<N.i?' past':i===N.i?' now':''):'',o=note(x,P,date);
 h+='<div class="t k'+x.k+c+'"'+(c===' now'?' aria-current="time"':'')+'><span class="at">'+clock(x.s)+'</span><span><b>'+x.n+'</b>'+(o?'<small>'+esc(o)+'</small>':'')+'</span><span class="len">'+span(x.e-x.s)+'</span></div>';});
 h+='</div><p class="soft" style="margin:0 4px 12px">Prayer Times Are for '+esc(B.day.city)+' and Can Be a Few Minutes Off. Go by Your Mosque.</p>'+(ok?pushCard():'');
 $('main').innerHTML=h;bindPush();bindEditor(P);if($('seen'))$('seen').onclick=function(){store('help','seen');draw();};}
-setInterval(function(){if(!document.hidden&&wk&&ME&&tab==='My Day'&&date===today()&&!busy)dayTab();},30000);
+setInterval(function(){if(!document.hidden&&wk&&ME&&tab==='My Day'&&date===today()&&!busy&&!typing())dayTab();},30000);
 // Habits
 function prayed(d){return PR.reduce(function(a,p){return a+num(d,'h:'+p.toLowerCase());},0);}
 var adding=false;
@@ -401,7 +426,7 @@ for(var i=0;i<7;i++){var d=add(m,i),D=duty(d),cell=function(k,p){return bought(d
 h+='</table><p class="'+(c>B.limit?'warn':'soft')+'" style="margin:10px 0 0">'+c+' Bought Meals This Week, Limit '+B.limit+'.</p></div>';
 var sum=function(f){var n=0;for(var i=0;i<7;i++)n+=f(add(m,i));return Math.round(n*10)/10;},days=function(f){var n=0;for(var i=0;i<7;i++)if(f(add(m,i)))n++;return n;},g=function(k){return function(d){return num(d,k);};};
 var sl=sum(g('h:sleep')),sd=days(g('h:sleep')),wt=sum(g('h:water')),wd=days(g('h:water'));
-var R=[['Meals Eaten',sum(function(d){return num(d,'m:b')+num(d,'m:l')+num(d,'m:d');})+' of 18'],['Freelancing in Your Timetable',Math.round(sum(function(d){return planOf(d).work;}))+' h, Goal '+B.day.workWeek.join(' to ')],['Prayers',sum(prayed)+' of 35'],['Water',wd?Math.round(wt/wd*10)/10+' Glasses a Day':'Nothing Yet'],['Exercise and Walk',sum(g('h:move'))+' Minutes'],['Sleep',sd?Math.round(sl/sd*10)/10+' h a Night':'Nothing Yet']].concat(wk.habits.map(function(x){return [esc(x.name),days(g('c:'+x.id))+' of 7 Days'];}));
+var R=[['Meals Eaten',sum(function(d){return num(d,'m:b')+num(d,'m:l')+num(d,'m:d');})+' of 18'],['Freelancing',span(total([0,1,2,3,4,5,6].map(function(i){var D=edits_(function(k){return get(add(m,i),k);}).done;return D?D.h:0;})))+' of '+span(total(B.day.work))],['Prayers',sum(prayed)+' of 35'],['Water',wd?Math.round(wt/wd*10)/10+' Glasses a Day':'Nothing Yet'],['Exercise and Walk',sum(g('h:move'))+' Minutes'],['Sleep',sd?Math.round(sl/sd*10)/10+' h a Night':'Nothing Yet']].concat(wk.habits.map(function(x){return [esc(x.name),days(g('c:'+x.id))+' of 7 Days'];}));
 h+='<div class="card"><h2>My Week So Far</h2><p class="sub">The Others Do Not See This in Their App.</p><table class="tot">'+R.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>';
 var F=sum(dayCost);if(F)h+='<div class="card"><h2>Food Cost</h2><p class="sub">An Estimate for the 3 of You, Without Gas.</p><table class="tot"><tr><td>This Week</td><td>'+rs(F)+'</td></tr><tr><td>Each Person</td><td>'+rs(F/3)+'</td></tr><tr><td>A Full Month</td><td>'+rs(monthCost())+'</td></tr></table></div>';
 h+='<div class="card"><h2>Shopping for 3</h2>';var G=[],by={};wk.shop.forEach(function(r){if(!r[0])return;if(!by[r[0]]){by[r[0]]=[];G.push(r[0]);}by[r[0]].push(r);});
@@ -409,7 +434,7 @@ var tr=dow(date)<2?'Monday':dow(date)<4?'Wednesday':'Friday';
 G.forEach(function(g){h+='<details'+(g===tr||g==='Every Day'?' open':'')+'><summary>'+esc(g)+(by[g].length>1?', About '+rs(by[g].reduce(function(a,r){return a+(Number(r[3])||0);},0)):'')+'</summary>'+by[g].map(function(r){return '<div class="buy"><span>'+esc(r[1])+'<br><span class="soft">'+esc(r[2])+'</span></span><span>'+(Number(r[3])?rs(r[3]):'')+'</span></div>';}).join('')+'</details>';});
 $('main').innerHTML=h+'</div>';}
 function draw(){if(!wk||!ME)return;document.body.className='c'+idx(ME);head();wakeCard();({Food:foodTab,'My Day':dayTab,Habits:habitTab,Week:weekTab})[tab]();
-$('nav').hidden=false;$('nav').firstChild.innerHTML=['My Day','Food','Habits','Week'].map(function(t){return '<button data-tab="'+t+'" aria-pressed="'+(t===tab)+'">'+t+'</button>';}).join('');each('[data-tab]',function(b){b.onclick=function(){flush();tab=b.dataset.tab;extra=adding=editing=false;draw();window.scrollTo(0,0);};});}
+$('nav').hidden=false;$('nav').firstChild.innerHTML=['My Day','Food','Habits','Week'].map(function(t){return '<button data-tab="'+t+'" aria-pressed="'+(t===tab)+'">'+t+'</button>';}).join('');each('[data-tab]',function(b){b.onclick=function(){flush();tab=b.dataset.tab;extra=adding=false;editing='';draw();window.scrollTo(0,0);};});}
 // Opening the app
 function read(t){var m=/[#?&]k=([A-Za-z0-9_-]{20,})/.exec(t),c=/[#?&]t=([A-Za-z0-9_-]{24})(?![A-Za-z0-9_-])/.exec(t),p=/[#?&]p=([A-Za-z]+)/.exec(t);if(!m)return false;KEY=m[1];T=c?c[1]:'';OLD=p?p[1]:'';return !!c;}
 function remember(){var link='#k='+KEY+'&t='+T;store('link',link);
